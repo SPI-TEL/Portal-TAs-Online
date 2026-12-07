@@ -13,7 +13,7 @@
   <!-- SCRIPT DE CONTROLE DE VERSÃO LIMPO -->
   <script>
     (function() {
-      const VERSAO_ATUAL = "v12";
+      const VERSAO_ATUAL = "v13";
 
       const urlParams = new URLSearchParams(window.location.search);
       const versaoSalva = localStorage.getItem("app_versao_portal_tas");
@@ -234,11 +234,11 @@
     .badge-prio-4 { background-color: #f0fdfa !important; border: 1px solid #ccfbf1 !important; color: #0f766e !important; font-weight: 700; padding: 2px 6px; border-radius: 5px; font-size: 0.67rem; }
     .badge-prio-def { background-color: #f8fafc !important; border: 1px solid #e2e8f0 !important; color: #475569 !important; font-weight: 700; padding: 2px 6px; border-radius: 5px; font-size: 0.67rem; }
 
-    /* NOVO PADRÃO SOFT BADGES (IMAGEM 1) - SLA */
+    /* PADRÃO SOFT BADGES - SLA */
     .badge-soft {
       display: inline-block;
       padding: 3px 8px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 600;
       border-radius: 6px;
       line-height: 1.2;
@@ -267,7 +267,7 @@
       color: #15803d !important;
     }
 
-    /* NOVO PADRÃO SOFT BADGES (IMAGEM 1) - STATUS DE ATENDIMENTO */
+    /* PADRÃO SOFT BADGES - STATUS DE ATENDIMENTO */
     .badge-status-inloco {
       background-color: #ecfdf5 !important;
       border: 1px solid #a7f3d0 !important;
@@ -339,6 +339,15 @@
 
     .table td, .table th { vertical-align: middle; padding: 6px 8px; font-size: 0.79rem; }
     .obs-cell { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* PADRONIZAÇÃO DE TAMANHO DE FONTE DA COLUNA ALARME ATÉ OBSERVAÇÃO */
+    .col-padrao-alarme,
+    .col-padrao-alarme code,
+    .col-padrao-alarme .badge,
+    .col-padrao-alarme .badge-soft,
+    .col-padrao-alarme span {
+      font-size: 0.72rem !important;
+    }
 
     .chart-container-card {
       background: #ffffff;
@@ -506,19 +515,19 @@
           </select>
         </div>
 
-        <!-- FILTRO DDD MULTI -->
-        <div class="col-md-1">
-          <label class="filtro-label">DDD</label>
-          <div class="dropdown dropdown-multiselect" id="multi-ddd">
+        <!-- FILTRO REGIONAL MULTI -->
+        <div class="col-md-2">
+          <label class="filtro-label">Regional</label>
+          <div class="dropdown dropdown-multiselect" id="multi-regional">
             <button class="btn btn-sm btn-outline-secondary btn-multi" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-              <span class="btn-text">Todos</span> <i class="bi bi-chevron-down small"></i>
+              <span class="btn-text">Todas</span> <i class="bi bi-chevron-down small"></i>
             </button>
             <div class="dropdown-menu">
               <div class="d-flex justify-content-between border-bottom pb-1 mb-1">
-                <a href="javascript:void(0)" class="text-decoration-none small text-primary fw-bold" onclick="marcarTodosMulti('ddd', true)">Todos</a>
-                <a href="javascript:void(0)" class="text-decoration-none small text-danger fw-bold" onclick="marcarTodosMulti('ddd', false)">Limpar</a>
+                <a href="javascript:void(0)" class="text-decoration-none small text-primary fw-bold" onclick="marcarTodosMulti('regional', true)">Todas</a>
+                <a href="javascript:void(0)" class="text-decoration-none small text-danger fw-bold" onclick="marcarTodosMulti('regional', false)">Limpar</a>
               </div>
-              <div class="multi-itens" id="itens-filtro-ddd"></div>
+              <div class="multi-itens" id="itens-filtro-regional"></div>
             </div>
           </div>
         </div>
@@ -541,7 +550,7 @@
         </div>
 
         <!-- FILTRO STATUS SLA MULTI -->
-        <div class="col-md-2">
+        <div class="col-md-1">
           <label class="filtro-label">Status SLA</label>
           <div class="dropdown dropdown-multiselect" id="multi-sla">
             <button class="btn btn-sm btn-outline-secondary btn-multi" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
@@ -603,11 +612,11 @@
       <div class="col-lg-7">
         <div class="chart-container-card">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="m-0 fw-bold text-dark"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Volume por DDD vs Fila de Atendimento</h6>
+            <h6 class="m-0 fw-bold text-dark"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Volume por Regional vs Fila de Atendimento</h6>
             <small class="text-muted">Azul: Total | Laranja: Fila de Atendimento</small>
           </div>
           <div style="position: relative; height: 230px; width: 100%;">
-            <canvas id="graficoDddSla"></canvas>
+            <canvas id="graficoRegionalSla"></canvas>
           </div>
         </div>
       </div>
@@ -633,6 +642,7 @@
             <tr>
               <th>Ação</th>
               <th>TA</th>
+              <th>Regional</th>
               <th>DDD</th>
               <th>Prio</th>
               <th>Localidade / SITE</th>
@@ -740,7 +750,7 @@
     let dadosGlobais = [];
     let dadosFiltradosAtuais = [];
     let modalInstance = null;
-    let chartInstanceDdd = null;
+    let chartInstanceRegional = null;
     let chartInstancePrio = null;
 
     // FORMATAÇÃO UNIVERSAL DE DATA E HORA
@@ -924,6 +934,7 @@
 
             return {
               ta: getProp(r, "TA", "ta"),
+              regional: limparTexto(getProp(r, "Regional", "REGIONAL", "regional")),
               ddd: getProp(r, "DDD", "ddd"),
               coordenador: limparTexto(getProp(r, "Coordenador")),
               site: siteLimpo,
@@ -964,7 +975,7 @@
 
     // CONSTRUÇÃO E GERENCIAMENTO DOS FILTROS MULTI-SELECT
     function popularFiltrosMulti(dados) {
-      preencherMultiOptions('ddd', [...new Set(dados.map(d => d.ddd))].filter(Boolean).sort());
+      preencherMultiOptions('regional', [...new Set(dados.map(d => d.regional))].filter(Boolean).sort());
       preencherMultiOptions('prio', [...new Set(dados.map(d => d.prioridade))].filter(Boolean).sort());
       preencherMultiOptions('sla', [...new Set(dados.map(d => d.status_sla))].filter(Boolean).sort());
       preencherMultiOptions('rede', [...new Set(dados.map(d => d.tipo_rede))].filter(Boolean).sort());
@@ -1017,7 +1028,7 @@
         if (selecionados.length === 0) {
           btnText.innerText = "Nenhum";
         } else if (selecionados.length === total) {
-          btnText.innerText = (tipo === 'prio' || tipo === 'rede') ? "Todas" : "Todos";
+          btnText.innerText = (tipo === 'prio' || tipo === 'rede' || tipo === 'regional') ? "Todas" : "Todos";
         } else if (selecionados.length === 1) {
           btnText.innerText = selecionados[0];
         } else {
@@ -1045,7 +1056,7 @@
       const fEncerramento = document.getElementById('filtro-encerramento').value;
       const fBusca = (document.getElementById('filtro-busca').value || '').toLowerCase();
 
-      const selDdds = obterSelecionadosMulti('ddd');
+      const selRegionais = obterSelecionadosMulti('regional');
       const selPrios = obterSelecionadosMulti('prio');
       const selSlas = obterSelecionadosMulti('sla');
       const selRedes = obterSelecionadosMulti('rede');
@@ -1060,7 +1071,7 @@
           atendeEncerramento = isEncerrado;
         }
 
-        const atendeDdd = selDdds.length === 0 || selDdds.includes(String(d.ddd));
+        const atendeRegional = selRegionais.length === 0 || selRegionais.includes(String(d.regional));
         const atendePrio = selPrios.length === 0 || selPrios.includes(String(d.prioridade));
         const atendeSla = selSlas.length === 0 || selSlas.includes(String(d.status_sla));
         const atendeRede = selRedes.length === 0 || selRedes.includes(String(d.tipo_rede));
@@ -1083,9 +1094,10 @@
           (d.site_nome || '').toLowerCase().includes(fBusca) ||
           (d.site || '').toLowerCase().includes(fBusca) ||
           (d.alarme || '').toLowerCase().includes(fBusca) ||
-          (d.ta || '').toLowerCase().includes(fBusca);
+          (d.ta || '').toLowerCase().includes(fBusca) ||
+          (d.regional || '').toLowerCase().includes(fBusca);
 
-        return atendeEncerramento && atendeDdd && atendePrio && atendeSla && atendeRede && atendeStatusOp && atendeBusca;
+        return atendeEncerramento && atendeRegional && atendePrio && atendeSla && atendeRede && atendeStatusOp && atendeBusca;
       });
 
       // CARDS TOTALIZADORES
@@ -1119,7 +1131,7 @@
         d.status_atendimento === 'Pendente' || d.status_atendimento === 'Aguardando Técnico' || d.status_atendimento === 'Fila de Atendimento'
       ).length;
 
-      renderizarGraficoDdd(dadosFiltradosAtuais);
+      renderizarGraficoRegional(dadosFiltradosAtuais);
       renderizarGraficoPrioridades(dadosFiltradosAtuais);
 
       const totalRegistros = dadosFiltradosAtuais.length;
@@ -1143,7 +1155,7 @@
       tbody.innerHTML = '';
 
       dadosPagina.forEach(d => {
-        // FORMATAÇÃO SOFT BADGE DO SLA (IMAGEM 1)
+        // FORMATAÇÃO SOFT BADGE DO SLA
         let slaBadgeClass = 'badge-soft badge-sla-noprazo';
         const sla = (d.status_sla || '').toUpperCase();
         
@@ -1157,7 +1169,7 @@
           slaBadgeClass = 'badge-soft badge-sla-noprazo';
         }
 
-        // FORMATAÇÃO SOFT BADGE DO STATUS OPERACIONAL (IMAGEM 1)
+        // FORMATAÇÃO SOFT BADGE DO STATUS OPERACIONAL
         let statusBadgeClass = 'badge-soft badge-status-pendente';
         const statusAtual = d.status_atendimento;
 
@@ -1194,19 +1206,20 @@
               </button>
             </td>
             <td><strong>${d.ta}</strong></td>
+            <td>${d.regional || '-'}</td>
             <td>${d.ddd}</td>
             <td><span class="${classePrio}">${d.prioridade}</span></td>
             <td>
               <div><strong>${d.site}</strong> - ${d.localidade}</div>
               <small class="text-muted">${d.site_nome}</small>
             </td>
-            <td><small>${d.alarme}</small></td>
-            <td><code style="${estiloTempo}">${d.tempo_gestor}</code></td>
-            <td><span class="${slaBadgeClass}">${d.status_sla}</span></td>
-            <td><span class="badge bg-light text-secondary border">${d.tipo_rede || '-'}</span></td>
-            <td><span class="${statusBadgeClass}">${d.status_atendimento}</span></td>
-            <td><small>${d.previsao || '-'}</small></td>
-            <td class="obs-cell" title="${d.observacao}">${d.observacao ? d.observacao : '<span class="text-muted">-</span>'}</td>
+            <td class="col-padrao-alarme"><small>${d.alarme}</small></td>
+            <td class="col-padrao-alarme"><code style="${estiloTempo}">${d.tempo_gestor}</code></td>
+            <td class="col-padrao-alarme"><span class="${slaBadgeClass}">${d.status_sla}</span></td>
+            <td class="col-padrao-alarme"><span class="badge bg-light text-secondary border">${d.tipo_rede || '-'}</span></td>
+            <td class="col-padrao-alarme"><span class="${statusBadgeClass}">${d.status_atendimento}</span></td>
+            <td class="col-padrao-alarme"><small>${d.previsao || '-'}</small></td>
+            <td class="col-padrao-alarme obs-cell" title="${d.observacao}">${d.observacao ? d.observacao : '<span class="text-muted">-</span>'}</td>
           </tr>
         `;
       });
@@ -1268,16 +1281,16 @@
       document.querySelector('.table-responsive').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // RENDERIZAÇÃO DO GRÁFICO COM AZUL ESCURO CORPORATIVO, LINHA COM PONTOS PEQUENOS E RÓTULOS DISPOSTOS PERFEITAMENTE
-    function renderizarGraficoDdd(dados) {
-      const dddsUnicos = [...new Set(dados.map(d => d.ddd))].filter(Boolean).sort();
+    // RENDERIZAÇÃO DO GRÁFICO POR REGIONAL
+    function renderizarGraficoRegional(dados) {
+      const regionaisUnicas = [...new Set(dados.map(d => d.regional))].filter(Boolean).sort();
       const volumeTotal = [];
       const volumeFila = [];
 
-      dddsUnicos.forEach(ddd => {
-        const itensDdd = dados.filter(d => d.ddd === ddd);
-        volumeTotal.push(itensDdd.length);
-        volumeFila.push(itensDdd.filter(d => 
+      regionaisUnicas.forEach(reg => {
+        const itensReg = dados.filter(d => d.regional === reg);
+        volumeTotal.push(itensReg.length);
+        volumeFila.push(itensReg.filter(d => 
           d.status_atendimento === 'Pendente' || d.status_atendimento === 'Aguardando Técnico' || d.status_atendimento === 'Fila de Atendimento'
         ).length);
       });
@@ -1336,17 +1349,17 @@
         }
       };
 
-      const ctx = document.getElementById('graficoDddSla').getContext('2d');
-      if (chartInstanceDdd) {
-        chartInstanceDdd.destroy();
+      const ctx = document.getElementById('graficoRegionalSla').getContext('2d');
+      if (chartInstanceRegional) {
+        chartInstanceRegional.destroy();
       }
 
       const maxVal = Math.max(...volumeTotal, ...volumeFila, 0);
 
-      chartInstanceDdd = new Chart(ctx, {
+      chartInstanceRegional = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: dddsUnicos.map(d => `DDD ${d}`),
+          labels: regionaisUnicas,
           datasets: [
             {
               type: 'bar',
@@ -1503,6 +1516,7 @@
       
       const dadosPlanilha = dadosFiltradosAtuais.map(d => ({
         "TA": d.ta,
+        "Regional": d.regional,
         "DDD": d.ddd,
         "Prioridade": d.prioridade,
         "Coordenador": d.coordenador,
@@ -1534,7 +1548,7 @@
       if (!item) return;
 
       document.getElementById('modal-ta-id').innerText = item.ta;
-      document.getElementById('modal-detalhe-site').innerText = `${item.site} | ${item.site_nome} (${item.localidade} - DDD ${item.ddd})`;
+      document.getElementById('modal-detalhe-site').innerText = `${item.site} | ${item.site_nome} (${item.localidade} - ${item.regional} / DDD ${item.ddd})`;
       
       const selectRede = document.getElementById('modal-tipo-rede');
       selectRede.value = item.tipo_rede || '';
